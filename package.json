@@ -1,0 +1,12 @@
+{
+  "name": "pwa-voice-notes",
+  "version": "1.0.0",
+  "description": "Voice Notes PWA",
+  "scripts": {
+    "serve": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "web-push": "^3.6.6"
+  }
+}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice Notes</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#6C63FF">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Voice Notes</h1>
+    <div class="header-actions">
+      <button id="install-btn" style="display:none;">Instaliraj</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="no-support">
+      <strong>Mikrofon nije podrzan</strong>
+      <p>Vas preglednik ne podrzava snimanje zvuka. Mozete dodavati tekstualne biljeske.</p>
+    </div>
+
+    <div class="recorder" id="recorder-section">
+      <button id="record-btn" aria-label="Snimi">&#9679;</button>
+      <span id="record-status">Pritisni za snimanje</span>
+    </div>
+
+    <div id="text-note-section">
+      <textarea id="text-note-input" placeholder="Unesi tekstualnu biljesku..."></textarea>
+      <button id="save-text-btn">Spremi biljesku</button>
+    </div>
+
+    <div id="notes-list"></div>
+    <p class="empty-state" id="empty-state">Nema biljeski. Snimi svoju prvu glasovnu biljesku!</p>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

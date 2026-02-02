@@ -1,0 +1,189 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: #1a1a2e;
+  color: #eee;
+  min-height: 100vh;
+}
+
+header {
+  background: #16213e;
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+header h1 {
+  font-size: 1.3rem;
+  color: #6c63ff;
+}
+
+.header-actions button {
+  background: none;
+  border: 1px solid #6c63ff;
+  color: #6c63ff;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.header-actions button:hover {
+  background: #6c63ff;
+  color: #fff;
+}
+
+main {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+#no-support {
+  background: #e74c3c33;
+  border: 1px solid #e74c3c;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  display: none;
+}
+
+.recorder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+#record-btn {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 3px solid #6c63ff;
+  background: transparent;
+  color: #6c63ff;
+  font-size: 2rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#record-btn:hover {
+  background: #6c63ff22;
+}
+
+#record-btn.recording {
+  border-color: #e74c3c;
+  color: #e74c3c;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 15px rgba(231, 76, 60, 0);
+  }
+}
+
+#record-status {
+  font-size: 0.9rem;
+  color: #aaa;
+}
+
+#notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.note-card {
+  background: #16213e;
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.note-card .note-info {
+  flex: 1;
+}
+
+.note-card .note-title {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.note-card .note-date {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.note-card audio {
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.note-card button {
+  background: none;
+  border: none;
+  color: #aaa;
+  font-size: 1.3rem;
+  cursor: pointer;
+  padding: 0.3rem;
+}
+
+.note-card button:hover {
+  color: #fff;
+}
+
+.note-card .delete-btn:hover {
+  color: #e74c3c;
+}
+
+#text-note-section {
+  margin-bottom: 2rem;
+  display: none;
+}
+
+#text-note-section textarea {
+  width: 100%;
+  background: #16213e;
+  border: 1px solid #333;
+  color: #eee;
+  border-radius: 8px;
+  padding: 0.75rem;
+  font-size: 1rem;
+  resize: vertical;
+  min-height: 80px;
+}
+
+#text-note-section button {
+  margin-top: 0.5rem;
+  background: #6c63ff;
+  color: #fff;
+  border: none;
+  padding: 0.5rem 1.2rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.empty-state {
+  text-align: center;
+  color: #555;
+  margin-top: 3rem;
+}
