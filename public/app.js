@@ -72,11 +72,7 @@ function showFallback() {
   textNoteSection.style.display = "block";
 }
 
-if (
-  !navigator.mediaDevices ||
-  !navigator.mediaDevices.getUserMedia ||
-  typeof MediaRecorder === "undefined"
-) {
+if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
   showFallback();
 }
 
@@ -96,16 +92,13 @@ if (micSupported) {
           stream.getTracks().forEach(function (t) { t.stop(); });
           var reader = new FileReader();
           reader.onloadend = function () {
-            var note = {
+            dbPut({
               id: Date.now().toString(),
               type: "voice",
               dataUrl: reader.result,
               date: new Date().toISOString(),
               pendingDelete: false
-            };
-            dbPut(note).then(function () {
-              renderNotes();
-            }).catch(function () {});
+            }).then(renderNotes);
           };
           reader.readAsDataURL(blob);
         };
@@ -114,9 +107,7 @@ if (micSupported) {
         isRecording = true;
         recordBtn.classList.add("recording");
         recordStatus.textContent = "Snimanje... Pritisni za stop";
-      }).catch(function () {
-        showFallback();
-      });
+      }).catch(showFallback);
     } else {
       mediaRecorder.stop();
       isRecording = false;
@@ -129,17 +120,16 @@ if (micSupported) {
 saveTextBtn.addEventListener("click", function () {
   var text = textNoteInput.value.trim();
   if (!text) return;
-  var note = {
+  dbPut({
     id: Date.now().toString(),
     type: "text",
     data: text,
     date: new Date().toISOString(),
     pendingDelete: false
-  };
-  dbPut(note).then(function () {
+  }).then(function () {
     textNoteInput.value = "";
     renderNotes();
-  }).catch(function () {});
+  });
 });
 
 function renderNotes() {
@@ -153,63 +143,61 @@ function renderNotes() {
     }
     emptyState.style.display = "none";
 
-    active.sort(function (a, b) {
-      return new Date(b.date) - new Date(a.date);
-    });
+    active.sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
 
-    active.forEach(function (note) {
-      var card = document.createElement("div");
-      card.className = "note-card";
+    for (var i = 0; i < active.length; i++) {
+      notesList.appendChild(createNoteCard(active[i]));
+    }
+  });
+}
 
-      var info = document.createElement("div");
-      info.className = "note-info";
+function createNoteCard(note) {
+  var card = document.createElement("div");
+  card.className = "note-card";
 
-      var title = document.createElement("div");
-      title.className = "note-title";
-      title.textContent = note.type === "voice" ? "Glasovna biljeska" : "Tekstualna biljeska";
+  var info = document.createElement("div");
+  info.className = "note-info";
 
-      var dateEl = document.createElement("div");
-      dateEl.className = "note-date";
-      dateEl.textContent = new Date(note.date).toLocaleString();
+  var title = document.createElement("div");
+  title.className = "note-title";
+  title.textContent = note.type === "voice" ? "Glasovna biljeska" : "Tekstualna biljeska";
 
-      info.appendChild(title);
-      info.appendChild(dateEl);
+  var dateEl = document.createElement("div");
+  dateEl.className = "note-date";
+  dateEl.textContent = new Date(note.date).toLocaleString();
 
-      if (note.type === "text") {
-        var preview = document.createElement("div");
-        preview.style.cssText = "font-size:0.85rem;color:#bbb;margin-top:0.3rem";
-        preview.textContent = note.data.length > 100 ? note.data.substring(0, 100) + "..." : note.data;
-        info.appendChild(preview);
-      }
+  info.appendChild(title);
+  info.appendChild(dateEl);
 
-      card.appendChild(info);
+  if (note.type === "text") {
+    var preview = document.createElement("div");
+    preview.style.cssText = "font-size:0.85rem;color:#bbb;margin-top:0.3rem";
+    preview.textContent = note.data.length > 100 ? note.data.substring(0, 100) + "..." : note.data;
+    info.appendChild(preview);
+  }
 
-      if (note.type === "voice" && note.dataUrl) {
-        var audioEl = document.createElement("audio");
-        audioEl.controls = true;
-        audioEl.src = note.dataUrl;
-        card.appendChild(audioEl);
-      }
+  card.appendChild(info);
 
-      var delBtn = document.createElement("button");
-      delBtn.className = "delete-btn";
-      delBtn.innerHTML = "&#10005;";
-      delBtn.title = "Obrisi";
-      delBtn.addEventListener("click", (function (id) {
-        return function () { deleteNote(id); };
-      })(note.id));
-      card.appendChild(delBtn);
+  if (note.type === "voice" && note.dataUrl) {
+    var audioEl = document.createElement("audio");
+    audioEl.controls = true;
+    audioEl.src = note.dataUrl;
+    card.appendChild(audioEl);
+  }
 
-      notesList.appendChild(card);
-    });
-  }).catch(function () {});
+  var delBtn = document.createElement("button");
+  delBtn.className = "delete-btn";
+  delBtn.innerHTML = "&#10005;";
+  delBtn.title = "Obrisi";
+  delBtn.addEventListener("click", function () { deleteNote(note.id); });
+  card.appendChild(delBtn);
+
+  return card;
 }
 
 function deleteNote(id) {
   if (navigator.onLine) {
-    dbDelete(id).then(function () {
-      renderNotes();
-    }).catch(function () {});
+    dbDelete(id).then(renderNotes);
   } else {
     dbGetAll().then(function (notes) {
       var note = notes.find(function (n) { return n.id === id; });
@@ -221,18 +209,18 @@ function deleteNote(id) {
       renderNotes();
       if ("serviceWorker" in navigator && "SyncManager" in window) {
         navigator.serviceWorker.ready.then(function (reg) {
-          return reg.sync.register("sync-notes");
-        }).catch(function () {});
+          reg.sync.register("sync-notes");
+        });
       }
-    }).catch(function () {});
+    });
   }
 }
 
 function subscribePush() {
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+  if (!("PushManager" in window)) return;
 
   navigator.serviceWorker.ready.then(function (reg) {
-    return reg.pushManager.getSubscription().then(function (sub) {
+    reg.pushManager.getSubscription().then(function (sub) {
       if (sub) return sub;
       return fetch("/api/vapid-public-key")
         .then(function (r) { return r.json(); })
@@ -242,14 +230,14 @@ function subscribePush() {
             applicationServerKey: urlBase64ToUint8Array(data.publicKey)
           });
         });
+    }).then(function (sub) {
+      fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(sub)
+      });
     });
-  }).then(function (sub) {
-    return fetch("/api/subscribe", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(sub)
-    });
-  }).catch(function () {});
+  }).catch(function (err) { /* push nije dostupan */ });
 }
 
 function urlBase64ToUint8Array(base64String) {
@@ -257,9 +245,7 @@ function urlBase64ToUint8Array(base64String) {
   var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
   var raw = atob(base64);
   var arr = new Uint8Array(raw.length);
-  for (var i = 0; i < raw.length; i++) {
-    arr[i] = raw.charCodeAt(i);
-  }
+  for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
   return arr;
 }
 
@@ -274,18 +260,14 @@ window.addEventListener("beforeinstallprompt", function (e) {
 installBtn.addEventListener("click", function () {
   if (!deferredPrompt) return;
   deferredPrompt.prompt();
-  deferredPrompt.userChoice.then(function (result) {
-    if (result.outcome === "accepted") {
-      installBtn.style.display = "none";
-    }
+  deferredPrompt.userChoice.then(function (r) {
+    if (r.outcome === "accepted") installBtn.style.display = "none";
     deferredPrompt = null;
   });
 });
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/sw.js").then(function () {
-    subscribePush();
-  }).catch(function () {});
+  navigator.serviceWorker.register("/sw.js").then(subscribePush);
 }
 
 renderNotes();
